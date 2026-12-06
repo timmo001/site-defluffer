@@ -220,8 +220,8 @@ importers:
         specifier: 0.28.2
         version: 0.28.2
       eslint-plugin-lit:
-        specifier: 2.3.1
-        version: 2.3.1
+        specifier: 2.4.0
+        version: 2.4.0
       oxlint:
         specifier: 1.96.0
         version: 1.96.0(oxlint-tsgolint@7.0.2009)
@@ -858,8 +858,8 @@ packages:
     engines: {node: '>=18'}
     hasBin: true
 
-  eslint-plugin-lit@2.3.1:
-    resolution: {integrity: sha512-wAqDOOWQzUoY5uK124ZR+h7Snx0+KdZd3Knv6133gRHEcu03jbqnouK4GBwVl6PkGOkNy40zSchOp9VbBh4yHg==}
+  eslint-plugin-lit@2.4.0:
+    resolution: {integrity: sha512-al1Yq6UxqMsioD6FCfM+3tZT+6NYqya+cPKO3yENmtejCWBvTGgU55BPcmHLBCcXjOYCUM5BIC0OjnZuSLRqUA==}
     engines: {node: '>= 18'}
 
   lit-element@4.2.2:
@@ -1460,7 +1460,7 @@ snapshots:
       '@esbuild/win32-ia32': 0.28.2
       '@esbuild/win32-x64': 0.28.2
 
-  eslint-plugin-lit@2.3.1:
+  eslint-plugin-lit@2.4.0:
     dependencies:
       parse5: 8.1.1
       parse5-htmlparser2-tree-adapter: 8.0.2
