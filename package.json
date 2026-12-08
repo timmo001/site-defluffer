@@ -14,14 +14,14 @@
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
-    "@oxlint/plugins": "1.96.0",
+    "@oxlint/plugins": "1.97.0",
     "@timmo001/oxlint-rules": "0.7.1",
     "@types/chrome": "0.3.10",
     "@types/culori": "4.0.1",
     "@types/node": "26.6.11",
     "esbuild": "0.28.2",
     "eslint-plugin-lit": "2.4.0",
-    "oxlint": "1.96.0",
+    "oxlint": "1.97.0",
     "oxlint-tsgolint": "7.0.2009",
     "prettier": "3.10.2",
     "typescript": "7.0.2"
