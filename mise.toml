@@ -2,7 +2,7 @@
 node = "26.14.0"
 "npm:pnpm" = "12.26.0"
 # The hk pre-push hook and the linters it runs, matching CI.
-hk = "2.15.0"
+hk = "2.16.0"
 pkl = "0.33.1"
 actionlint = "1.7.12"
 shellcheck = "0.12.0"
