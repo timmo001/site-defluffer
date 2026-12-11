@@ -124,9 +124,9 @@ backend = "npm:markdownlint-cli2"
 specifiers = ["0.24.2"]
 
 [[tools."npm:pnpm"]]
-version = "12.28.0"
+version = "12.29.0"
 backend = "npm:pnpm"
-specifiers = ["12.28.0"]
+specifiers = ["12.29.0"]
 
 [[tools."pipx:yamllint"]]
 version = "1.38.0"
