@@ -35,9 +35,14 @@ const HEADER = '[class*="_stickyNav"]';
 
 const SIDEBAR = '[class*="_primaryNavigationWrapper"]';
 
+const QUEUE_RAIL_GRID = `[class*="_postAndQueueRail"]:has(> [class*="_postAndQueueRailMain"] ${VIDEO_POST_SELECTOR})`;
+
 // Patreon's page frame leaves 8px above and below, plus a 1px offset at the
 // top, and its sticky creator nav is 56px tall. The sidebar is 72px wide.
 // Filling the page removes the frame, so the video can reach every edge.
+// Posts in a collection put the video in two of three 368px grid columns
+// beside a queue rail of episodes. Filling the page gives the video the full
+// width and moves the rail below the post, in its 760px text column.
 const STYLES = `
 html.${CLASSES.hideHeader}${VIDEO_POST} {
   --site-defluffer-patreon-header-height: 0px;
@@ -103,6 +108,29 @@ html.${CLASSES.fillPageHeight} [class*="_compactMediaWrapper"]:has(${VIDEO_POST_
 html.${CLASSES.fillPageHeight} :is([class*="_premiumPostContent"], [class*="_singleColumnContent"], [class*="_fullPostContent"]):has(${VIDEO_POST_SELECTOR}) {
   max-width: none !important;
   padding: 0 !important;
+}
+
+html.${CLASSES.fillPageHeight} [class*="_withQueueRail"]:has(${VIDEO_POST_SELECTOR}) {
+  max-width: none !important;
+  padding: 0 !important;
+}
+
+html.${CLASSES.fillPageHeight} ${QUEUE_RAIL_GRID} {
+  grid-template-columns: minmax(0, 1fr) !important;
+  padding-top: 0 !important;
+}
+
+html.${CLASSES.fillPageHeight} ${QUEUE_RAIL_GRID} > * {
+  grid-column: 1 !important;
+  grid-row: auto !important;
+}
+
+html.${CLASSES.fillPageHeight} ${QUEUE_RAIL_GRID} > [class*="_collectionQueueRail"] {
+  justify-self: center !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  max-width: 760px !important;
+  padding: 0 16px 24px !important;
 }
 
 html.${CLASSES.fillPageHeight} ${VIDEO_PLAYER}:has(video) {
