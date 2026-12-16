@@ -28,8 +28,8 @@
   },
   "dependencies": {
     "@mdi/js": "7.4.47",
-    "@timmo001/groundwork-tokens": "0.74.4",
-    "@timmo001/groundwork-ui": "0.74.4",
+    "@timmo001/groundwork-tokens": "0.74.5",
+    "@timmo001/groundwork-ui": "0.74.5",
     "lit": "3.3.3"
   }
 }
