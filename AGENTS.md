@@ -30,7 +30,7 @@ writes the loadable extension into `extension/`.
 ## Rollout
 
 - Changes go straight to `main`, with a short imperative commit subject.
-  Renovate opens dependency updates and automerges the ones that pass.
+  Upkeep applies the dependency updates, following `renovate.json`.
 - CI runs Lint, Build and the shared Actions and lint workflows from
   `timmo001/workflows`, pinned to a tag.
 - Don't hand-edit the generated `.opencode/opencode.jsonc`.
