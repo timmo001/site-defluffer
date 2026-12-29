@@ -57,6 +57,14 @@ that site without altering its individual settings.
 - Resize the watch player to fill the page height.
 - Press `Alt+T` to temporarily toggle the header on the current page.
 
+## Video position
+
+[dot links](https://github.com/timmo001/dotfiles/tree/distro/arch-omarchy-quattro/chromium-extension),
+and no other extension or page, can ask where the largest playing video is in a
+tab on one of these sites, so `dot overlay copy` shows just the video. Nothing
+is measured until it asks. A site you've turned off reports nothing, and videos
+inside embedded frames aren't found.
+
 ## Install
 
 1. Run `mise run build`.
