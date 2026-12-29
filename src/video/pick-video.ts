@@ -14,6 +14,8 @@ export interface VideoCandidate {
   readonly videoHeight: number;
   readonly fit: string;
   readonly playing: boolean;
+  /** The one taken last, now paused or buffering but not ended. */
+  readonly waiting: boolean;
   /** A muted loop, as banners and some adverts are. */
   readonly decoration: boolean;
 }
@@ -62,18 +64,22 @@ const within = (part: Rect, whole: Rect): Rect => ({
   h: part.h / whole.h
 });
 
-/** The largest playing video that is mostly in view, if one is big enough. */
-export function pickVideo(
-  videos: readonly VideoCandidate[],
+export interface PickedVideo<T extends VideoCandidate> {
+  readonly video: T;
+  readonly view: VideoView;
+}
+
+function largestOf<T extends VideoCandidate>(
+  videos: readonly T[],
   viewport: Rect
-): VideoView | null {
-  let best: VideoView | null = null;
+): PickedVideo<T> | null {
+  let best: PickedVideo<T> | null = null;
   // A tall window's extra height isn't room a player could have used
   const room = viewport.w * Math.min(viewport.h, viewport.w * 0.75);
   let largest = room * SMALLEST_SHARE;
 
   for (const video of videos) {
-    if (!video.playing || video.decoration || video.videoWidth <= 0) {
+    if (video.decoration || video.videoWidth <= 0) {
       continue;
     }
 
@@ -86,8 +92,31 @@ export function pickVideo(
     }
 
     largest = area;
-    best = { crop: within(seen, viewport), part: within(seen, picture) };
+    best = {
+      video,
+      view: { crop: within(seen, viewport), part: within(seen, picture) }
+    };
   }
 
   return best;
+}
+
+/**
+ * The largest playing video that is mostly in view, if one is big enough. With
+ * none, the one waiting to play again.
+ */
+export function pickVideo<T extends VideoCandidate>(
+  videos: readonly T[],
+  viewport: Rect
+): PickedVideo<T> | null {
+  return (
+    largestOf(
+      videos.filter((video) => video.playing),
+      viewport
+    ) ??
+    largestOf(
+      videos.filter((video) => video.waiting),
+      viewport
+    )
+  );
 }

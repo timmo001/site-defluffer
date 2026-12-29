@@ -23,7 +23,14 @@ const rounded = (_key: string, value: unknown) =>
   // oxlint-disable-next-line anti-slop/no-runtime-typeof -- Only the numbers are rounded.
   typeof value === "number" ? Math.round(value * 10000) / 10000 : value;
 
-function candidate(video: HTMLVideoElement): VideoCandidate[] {
+interface PageVideo extends VideoCandidate {
+  readonly element: HTMLVideoElement;
+}
+
+function candidate(
+  video: HTMLVideoElement,
+  taken: HTMLVideoElement | null
+): PageVideo[] {
   if (
     !video.checkVisibility({
       opacityProperty: true,
@@ -38,11 +45,13 @@ function candidate(video: HTMLVideoElement): VideoCandidate[] {
 
   return [
     {
+      element: video,
       box: { x: left, y: top, w: width, h: height },
       videoWidth: video.videoWidth,
       videoHeight: video.videoHeight,
       fit: getComputedStyle(video).objectFit,
       playing: !video.paused && !video.ended && video.readyState >= 2,
+      waiting: video === taken && !video.ended,
       decoration: video.loop && video.muted
     }
   ];
@@ -60,21 +69,33 @@ function videosIn(root: ParentNode): HTMLVideoElement[] {
   ];
 }
 
-function measure(): VideoView | null {
+function measure(taken: HTMLVideoElement | null) {
   const view = window.visualViewport;
   const scale = view?.scale ?? 1;
 
   // The visual viewport's own size leaves out the scrollbar, which is captured
-  return pickVideo(videosIn(document).flatMap(candidate), {
-    x: view?.offsetLeft ?? 0,
-    y: view?.offsetTop ?? 0,
-    w: window.innerWidth / scale,
-    h: window.innerHeight / scale
-  });
+  return pickVideo(
+    videosIn(document).flatMap((video) => candidate(video, taken)),
+    {
+      x: view?.offsetLeft ?? 0,
+      y: view?.offsetTop ?? 0,
+      w: window.innerWidth / scale,
+      h: window.innerHeight / scale
+    }
+  );
+}
+
+/** The video last picked in this page, if any. */
+interface Taken {
+  video: HTMLVideoElement | null;
 }
 
 /** Reports the video while `port` is open, and does nothing otherwise. */
-function watch(port: chrome.runtime.Port, setting: SettingDefinition) {
+function watch(
+  port: chrome.runtime.Port,
+  setting: SettingDefinition,
+  taken: Taken
+) {
   let enabled = false;
   let held: VideoView | null = null;
   let seenAt = 0;
@@ -84,10 +105,11 @@ function watch(port: chrome.runtime.Port, setting: SettingDefinition) {
   const report = () => {
     queued = false;
 
-    const found = enabled ? measure() : null;
+    const found = enabled ? measure(taken.video) : null;
 
     if (found) {
-      held = found;
+      taken.video = found.video.element;
+      held = found.view;
       seenAt = Date.now();
     } else if (!enabled || Date.now() - seenAt > HOLD_MS) {
       held = null;
@@ -140,9 +162,12 @@ function watch(port: chrome.runtime.Port, setting: SettingDefinition) {
 
 /** Waits for the extension's background to ask where the video is. */
 export function registerVideoReport(setting: SettingDefinition) {
+  // Kept between ports, so a paused video is still known when asked again
+  const taken: Taken = { video: null };
+
   chrome.runtime.onConnect.addListener((port) => {
     if (port.name === VIDEO_PORT) {
-      watch(port, setting);
+      watch(port, setting, taken);
     }
   });
 }
