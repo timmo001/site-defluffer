@@ -26,7 +26,7 @@ export interface VideoView {
 }
 
 // Thumbnails, hover previews and corner adverts are all smaller than this
-const SMALLEST_SHARE = 0.12;
+const SMALLEST_SHARE = 0.1;
 
 const IN_VIEW = 0.5;
 
@@ -68,7 +68,9 @@ export function pickVideo(
   viewport: Rect
 ): VideoView | null {
   let best: VideoView | null = null;
-  let largest = viewport.w * viewport.h * SMALLEST_SHARE;
+  // A tall window's extra height isn't room a player could have used
+  const room = viewport.w * Math.min(viewport.h, viewport.w * 0.75);
+  let largest = room * SMALLEST_SHARE;
 
   for (const video of videos) {
     if (!video.playing || video.decoration || video.videoWidth <= 0) {

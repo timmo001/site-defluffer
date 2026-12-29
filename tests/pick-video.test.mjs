@@ -46,6 +46,15 @@ await test("takes nothing when only a small preview plays", () => {
   );
 });
 
+await test("takes the player in a tall window on an upright monitor", () => {
+  const upright = { x: 0, y: 0, w: 1056, h: 1809 };
+
+  assert.notEqual(
+    pickVideo([video({ x: 20, y: 76, w: 626, h: 352 })], upright),
+    null
+  );
+});
+
 await test("leaves out the bars around the picture", () => {
   const picked = pickVideo([video({ x: 0, y: 0, w: 1280, h: 800 })], viewport);
 
