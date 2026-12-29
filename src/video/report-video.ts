@@ -48,12 +48,24 @@ function candidate(video: HTMLVideoElement): VideoCandidate[] {
   ];
 }
 
+// Viva+ plays through Mux's player, which keeps its video in shadow roots
+const PLAYERS = "mux-player, mux-video";
+
+function videosIn(root: ParentNode): HTMLVideoElement[] {
+  return [
+    ...root.querySelectorAll("video"),
+    ...[...root.querySelectorAll(PLAYERS)].flatMap((player) =>
+      player.shadowRoot ? videosIn(player.shadowRoot) : []
+    )
+  ];
+}
+
 function measure(): VideoView | null {
   const view = window.visualViewport;
   const scale = view?.scale ?? 1;
 
   // The visual viewport's own size leaves out the scrollbar, which is captured
-  return pickVideo([...document.querySelectorAll("video")].flatMap(candidate), {
+  return pickVideo(videosIn(document).flatMap(candidate), {
     x: view?.offsetLeft ?? 0,
     y: view?.offsetTop ?? 0,
     w: window.innerWidth / scale,
