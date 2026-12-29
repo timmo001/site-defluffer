@@ -8,7 +8,7 @@ writes the loadable extension into `extension/`.
 ## Stack
 
 - pnpm 12, pinned in `package.json` and `mise.toml`, on Node 26
-- esbuild bundles `src/` into `extension/`, with the built `.js` files committed
+- esbuild bundles `src/` into `extension/`; the built files are git-ignored
 - Oxlint with the shared `@timmo001/oxlint-rules` preset and type-aware checks
   (`oxlint.config.ts`)
 - Prettier for formatting, with `.prettierignore` skipping built output and
