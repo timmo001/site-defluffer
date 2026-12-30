@@ -195,8 +195,8 @@ importers:
         specifier: 0.117.0
         version: 0.117.0(@effect/platform-node@4.2.2(effect@4.2.2)(redis@6.4.0))(effect@4.2.2)
       '@timmo001/groundwork-ui':
-        specifier: 0.115.4
-        version: 0.115.4(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.5)(@lezer/highlight@1.2.5)
+        specifier: 0.117.0
+        version: 0.117.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.5)(@lezer/highlight@1.2.5)
       lit:
         specifier: 3.3.3
         version: 3.3.3
@@ -657,8 +657,8 @@ packages:
       '@effect/platform-node': ^4.2.1
       effect: ^4.2.1
 
-  '@timmo001/groundwork-ui@0.115.4':
-    resolution: {integrity: sha512-SCOpjpoX1Tx+M5aeKscX0BV0n0jdA0B34Ezy9hBrG4fviQxWQoXmHWXHQowdC23hNXcX+MB536+9N8zLERU2tQ==}
+  '@timmo001/groundwork-ui@0.117.0':
+    resolution: {integrity: sha512-MCFS/9t+xnf447IbfBsKFNZpNYP+AhpL0Bdxi96viiP/mL+vHpNSgWaS2qQ7argCBj7vCtzvVO7tXBteN9ymhg==}
     peerDependencies:
       '@codemirror/language': ^6.13.1
       '@codemirror/state': ^6.7.6
@@ -1310,7 +1310,7 @@ snapshots:
       culori: 4.0.2
       effect: 4.2.2
 
-  '@timmo001/groundwork-ui@0.115.4(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.5)(@lezer/highlight@1.2.5)':
+  '@timmo001/groundwork-ui@0.117.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.5)(@lezer/highlight@1.2.5)':
     dependencies:
       '@codemirror/lang-json': 6.0.2
       '@codemirror/language': 6.13.1
