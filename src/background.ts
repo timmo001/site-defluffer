@@ -1,9 +1,6 @@
 import { TOGGLE_EXTENSION_MESSAGE } from "./toggle-extension.js";
-import { relayVideo } from "./video/relay-video.js";
 
 const TOGGLE_COMMAND = "toggle-extension";
-
-relayVideo();
 
 chrome.commands.onCommand.addListener((command) => {
   if (command !== TOGGLE_COMMAND) {

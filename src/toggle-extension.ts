@@ -1,5 +1,4 @@
 import type { BooleanSettingDefinition as SettingDefinition } from "./settings.js";
-import { registerVideoReport } from "./video/report-video.js";
 
 export const TOGGLE_EXTENSION_MESSAGE = "toggle-extension";
 
@@ -40,8 +39,6 @@ function handleToggleShortcut(
 }
 
 export function registerExtensionToggle(setting: SettingDefinition) {
-  // Here because every site's script calls this with its own on/off setting
-  registerVideoReport(setting);
   document.addEventListener("keydown", (event) => {
     handleToggleShortcut(event, setting);
   });
