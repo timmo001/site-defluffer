@@ -452,7 +452,7 @@ function applySettings() {
 
   root.classList.toggle(CLASSES.fitMedia, enabled && mediaSize !== "fill");
 
-  if (mediaSize === "fill") {
+  if (!enabled || mediaSize === "fill") {
     root.style.removeProperty(MEDIA_SCALE_PROPERTY);
   } else {
     root.style.setProperty(MEDIA_SCALE_PROPERTY, MEDIA_SCALES[mediaSize]);
@@ -460,17 +460,22 @@ function applySettings() {
 
   applyPageClasses();
 
-  if (enabled && !observer) {
+  if (!enabled) {
+    observer?.disconnect();
+    observer = null;
+
+    return;
+  }
+
+  if (!observer) {
     observer = new MutationObserver(scheduleUpdate);
     observer.observe(document.documentElement, {
       childList: true,
       subtree: true
     });
-    scheduleUpdate();
-  } else if (!enabled) {
-    observer?.disconnect();
-    observer = null;
   }
+
+  scheduleUpdate();
 }
 
 chrome.storage.local.get(DEFAULT_SETTINGS, (result) => {
