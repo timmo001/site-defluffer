@@ -10,7 +10,11 @@ import {
   NARROW_SCROLLBAR_CLASS,
   WINDOW_SCROLLBAR_STYLES
 } from "../window-scrollbar.js";
-import { ENTRY_ATTRIBUTE, TIMELINE_ATTRIBUTE } from "./attributes.js";
+import {
+  AD_ATTRIBUTE,
+  SORT_ATTRIBUTE,
+  TIMELINE_ATTRIBUTE
+} from "./attributes.js";
 
 type Settings = SettingsFor<typeof TWITTER_SETTINGS>;
 
@@ -69,7 +73,6 @@ const CLASSES = {
   hideViews: "site-defluffer-twitter-hide-views",
   homePage: "site-defluffer-twitter-home-page",
   explorePage: "site-defluffer-twitter-explore-page",
-  postPage: "site-defluffer-twitter-post-page",
   pickingSort: "site-defluffer-twitter-picking-sort"
 };
 
@@ -94,30 +97,28 @@ const CLASS_SETTINGS = [
   [NARROW_SCROLLBAR_CLASS, NARROW_SCROLLBARS]
 ] as const;
 
-const PRIMARY_COLUMN = '[data-testid="primaryColumn"]';
+// The app's three columns. Its sidebar is the `aside` beside `main`.
+const FRAME = "[data-app-frame]";
 
-const SIDEBAR = '[data-testid="sidebarColumn"]';
+const NAV = "[data-app-frame-nav]";
 
-const SIDEBAR_SECTION = `${SIDEBAR} > div > div > div > div > div > div`;
+const HOME_TABS = 'main [role="tablist"]';
 
-const HOME_TABS = `${PRIMARY_COLUMN} [role="tablist"]`;
+const FOLLOWING_TAB = `${HOME_TABS} > [data-pinned-timeline="following"]`;
 
-// Grok's logo is the only icon Twitter draws with this viewBox, which keeps
-// the selector working in every language.
-const GROK_ICON = 'svg[viewBox="0 0 33 32"]';
+// Grok and Chat are round buttons that open as windows docked bottom right.
+const DOCK_WINDOW = '[data-slot="xds-dock-window"]';
 
-// The pencil icon Twitter shows on the Post button in its narrow layout; the
-// wide layout renders only the word, so the compact nav draws it instead.
-const POST_ICON = `url("data:image/svg+xml,${encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10.938 4.5H9.9c-1.136 0-1.929 0-2.546.05-.605.05-.953.143-1.216.277-.564.288-1.023.747-1.31 1.31-.135.264-.228.612-.277 1.218C4.5 7.970 4.5 8.765 4.5 9.9v4.2c0 1.136 0 1.929.05 2.546.05.605.143.953.277 1.216.288.565.747 1.023 1.310 1.310.264.135.612.228 1.217.277.617.05 1.410.051 2.546.051h4.2c1.136 0 1.929 0 2.545-.05.606-.05.954-.143 1.217-.277.565-.288 1.023-.746 1.310-1.310.135-.264.228-.612.277-1.217.05-.617.051-1.410.051-2.546v-1.037h2V14.1c0 1.103.001 1.992-.058 2.709-.06.728-.185 1.368-.487 1.960-.48.941-1.245 1.707-2.185 2.186-.593.302-1.233.428-1.961.488-.718.058-1.606.057-2.710.057H9.9c-1.103 0-1.991.001-2.709-.058-.728-.06-1.368-.185-1.960-.487-.941-.48-1.707-1.245-2.186-2.185-.302-.593-.428-1.233-.487-1.961-.059-.718-.058-1.606-.058-2.710V9.9c0-1.103-.001-1.991.058-2.709.06-.728.185-1.368.487-1.960.48-.941 1.245-1.707 2.185-2.186.593-.302 1.233-.428 1.961-.487.718-.059 1.606-.058 2.710-.058h1.037v2z"/><path fill-rule="evenodd" d="M16.293 3.293c1.219-1.219 3.195-1.219 4.414 0 1.219 1.219 1.219 3.195 0 4.414l-5.491 5.491c-.533.533-.89.896-1.310 1.179-.356.24-.742.433-1.148.574-.478.167-.983.234-1.729.341l-2.708.387.387-2.708c.107-.746.174-1.250.34-1.729.142-.405.335-.792.575-1.148.283-.42.646-.777 1.179-1.310l5.491-5.491zm3 1.414c-.438-.438-1.148-.438-1.586 0l-5.491 5.491c-.587.587-.784.79-.934 1.013-.144.214-.26.445-.345.688-.088.254-.131.533-.248 1.354l-.01.067.068-.008c.82-.118 1.1-.161 1.354-.25.243-.084.474-.2.688-.344.223-.15.426-.347 1.013-.934l5.491-5.491c.438-.438.438-1.148 0-1.586z"/></svg>'
-)}")`;
+const GROK_ICON = '[data-icon^="icon-logo-grok"]';
 
-// The block under a post's text that holds its photos, video or card.
-const MEDIA_BOX =
-  '[data-testid="tweet"] div[aria-labelledby]:has(:is([data-testid="tweetPhoto"], [data-testid="videoPlayer"]))';
+// A post's single photo or video, sized by an inline aspect ratio. Several are
+// a carousel instead, sized by an inline bottom padding.
+const CAROUSEL = 'div:has(> div[style*="padding-bottom"])';
 
-// Width over height of each media box, measured once so CSS can cap its width
-// to keep the height within the window.
+const MEDIA_BOX = `main article :is(div[style*="aspect-ratio"]:not(div[style*="aspect-ratio"] *, ${CAROUSEL} *), ${CAROUSEL})`;
+
+// Width over height of each media box, read from its inline style so CSS can
+// cap its width to keep the height within the window.
 const MEDIA_RATIO_PROPERTY = "--site-defluffer-twitter-media-ratio";
 
 // Share of the window height media can take for each size.
@@ -134,158 +135,124 @@ const MEDIA_WINDOW_MARGIN = "160px";
 
 const STYLES = `
 ${WINDOW_SCROLLBAR_STYLES}
-html.${CLASSES.fillWidth} header[role="banner"] {
-  flex-grow: 0 !important;
-}
-
-html.${CLASSES.fillWidth} main[role="main"] > div:has(${PRIMARY_COLUMN}),
-html.${CLASSES.fillWidth} main[role="main"] > div:has(${PRIMARY_COLUMN}) > div {
-  width: 100% !important;
+html.${CLASSES.fillWidth} ${FRAME} {
   max-width: none !important;
+  --x-main-column-width: 100% !important;
 }
 
-html.${CLASSES.fillWidth} ${PRIMARY_COLUMN} {
-  flex: 1 1 auto !important;
-  width: auto !important;
-  max-width: none !important;
+html.${CLASSES.fillWidth} main,
+html.${CLASSES.fillWidth} main * {
+  --x-timeline-max-width: none !important;
 }
 
-html.${CLASSES.fillWidth} ${PRIMARY_COLUMN} > div > div:last-child,
-html.${CLASSES.fillWidth} ${PRIMARY_COLUMN} > div > div:last-child div {
-  max-width: none !important;
+/* The sidebar shares a grid with the timeline: keep the width X gives it,
+   which grows with the page's own width at X's 1280px breakpoint. */
+@media (width >= 1024px) {
+  html.${CLASSES.fillWidth}:not(.${CLASSES.hideSidebar}) ${FRAME} div:has(> main):has(> aside) {
+    grid-template-columns: minmax(0, 1fr) min(352px, calc(100% - 600px)) !important;
+  }
 }
 
-html.${CLASSES.hideSidebar} ${SIDEBAR} {
+@media (width >= 1280px) {
+  html.${CLASSES.fillWidth}:not(.${CLASSES.hideSidebar}) ${FRAME} div:has(> main):has(> aside) {
+    grid-template-columns: minmax(0, 1fr) min(424px, calc(100% - 600px)) !important;
+  }
+}
+
+html.${CLASSES.hideSidebar} ${FRAME} aside {
   display: none !important;
 }
 
-html.${CLASSES.compactNav} header[role="banner"] {
-  flex: 0 0 88px !important;
-  width: 88px !important;
+html.${CLASSES.compactNav} ${NAV},
+html.${CLASSES.compactNav} ${NAV} * {
+  --x-sidebar-expanded: 0 !important;
+  --x-sidebar-reveal: 0 !important;
 }
 
-html.${CLASSES.compactNav} header[role="banner"] > div,
-html.${CLASSES.compactNav} header[role="banner"] > div > div,
-html.${CLASSES.compactNav} header[role="banner"] > div > div > div {
-  width: 88px !important;
-  min-width: 0 !important;
-  margin-left: 0 !important;
-}
-
-html.${CLASSES.compactNav} header nav,
-html.${CLASSES.compactNav} header nav :is(a, [data-testid="AppTabBar_More_Menu"]) {
-  align-items: center !important;
-}
-
-html.${CLASSES.compactNav} [data-testid="SideNav_NewTweet_Button"] {
-  min-height: 52px !important;
-  padding: 0 16px !important;
-}
-
-html.${CLASSES.compactNav} [data-testid="SideNav_NewTweet_Button"] > div[dir] {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-}
-
-html.${CLASSES.compactNav} [data-testid="SideNav_NewTweet_Button"] > div[dir] > :not(svg) {
-  display: none !important;
-}
-
-html.${CLASSES.compactNav} [data-testid="SideNav_NewTweet_Button"] > div[dir]:not(:has(> svg))::before {
-  content: "";
-  width: 24px;
-  height: 24px;
-  background-color: currentColor;
-  mask: ${POST_ICON} center / contain no-repeat;
-}
-
-html.${CLASSES.compactNav} header[role="banner"] > div > div > div > div {
-  width: 72px !important;
-  align-items: center !important;
-  padding: 0 !important;
-}
-
-html.${CLASSES.compactNav} header nav :is(a, [data-testid="AppTabBar_More_Menu"]) div[dir],
-html.${CLASSES.compactNav} [data-testid="SideNav_AccountSwitcher_Button"] > div:not(:first-child) {
-  display: none !important;
-}
-
-html.${CLASSES.compactNav} header nav :is(a, [data-testid="AppTabBar_More_Menu"]) > div {
-  padding: 12px !important;
+/* Take the nav's saved width off the page, or the sidebar would grow into it.
+   Below 1280px X has already collapsed the nav. */
+@media (width >= 1280px) {
+  html.${CLASSES.compactNav}:not(.${CLASSES.fillWidth}) ${FRAME}:has(aside) {
+    max-width: 1096px !important;
+  }
 }
 
 html.${CLASSES.fitMedia} ${MEDIA_BOX} {
-  max-width: calc((100svh - ${MEDIA_WINDOW_MARGIN}) * var(${MEDIA_SCALE_PROPERTY}) * var(${MEDIA_RATIO_PROPERTY}, 100)) !important;
+  max-width: min(var(--single-media-max-width, 100%), calc((100svh - ${MEDIA_WINDOW_MARGIN}) * var(${MEDIA_SCALE_PROPERTY}) * var(${MEDIA_RATIO_PROPERTY}, 100))) !important;
 }
 
-html.${CLASSES.hideSportsTabs} ${HOME_TABS} > [role="presentation"]:has(> [${TIMELINE_ATTRIBUTE}="Tag"]) {
+html.${CLASSES.hideSportsTabs} ${HOME_TABS} > [${TIMELINE_ATTRIBUTE}="tag"] {
   display: none !important;
 }
 
-html.${CLASSES.hideComposer}.${CLASSES.homePage} ${PRIMARY_COLUMN} > div > div:has([data-testid="tweetTextarea_0_label"]):not(:has(section)) {
+html.${CLASSES.hideComposer}.${CLASSES.homePage} main [data-media-upload-dropzone]:has([data-composer]) {
   display: none !important;
 }
 
-html.${CLASSES.hideAds} [${ENTRY_ATTRIBUTE}="promoted-tweet"] {
+/* A row goes only when every post in it is an ad. Quoted posts don't count. */
+html.${CLASSES.hideAds} li[data-key^="promoted-tweet-"],
+html.${CLASSES.hideAds} li[data-key]:has(article[${AD_ATTRIBUTE}]):not(:has(article:not([${AD_ATTRIBUTE}], article article))) {
   display: none !important;
 }
 
-html.${CLASSES.hideWhoToFollow} [${ENTRY_ATTRIBUTE}*="who-to-follow"],
-html.${CLASSES.hideWhoToFollow}:not(.${CLASSES.postPage}) ${SIDEBAR_SECTION}:has(aside [data-testid="UserCell"]) {
+html.${CLASSES.hideWhoToFollow} li[data-key^="who-to-follow-"],
+html.${CLASSES.hideWhoToFollow} aside section:has(a[href^="/i/connect_people"]) {
   display: none !important;
 }
 
-html.${CLASSES.hideDiscoverMore} [${ENTRY_ATTRIBUTE}*="tweetdetailrelatedtweets"] {
+html.${CLASSES.hideDiscoverMore} li[data-key^="tweetdetailrelatedtweets-"] {
   display: none !important;
 }
 
-html.${CLASSES.hideExploreForYou}.${CLASSES.explorePage} [${ENTRY_ATTRIBUTE}$="tweet"] {
+html.${CLASSES.hideExploreForYou}.${CLASSES.explorePage} li[data-key^="tweet-"] {
   display: none !important;
 }
 
-html.${CLASSES.hideSearchPrompts} [${ENTRY_ATTRIBUTE}="relevanceprompt"] {
+html.${CLASSES.hideSearchPrompts} li[data-key^="relevanceprompt-"] {
   display: none !important;
 }
 
-html.${CLASSES.hideWhatsHappening} ${SIDEBAR_SECTION}:has(section [data-testid="trend"]):not(:has(form[role="search"])) {
+html.${CLASSES.hideWhatsHappening} aside section:has(a[href*="src=trend_click"]) {
   display: none !important;
 }
 
-html.${CLASSES.hideNews} ${SIDEBAR_SECTION}:has([data-testid="news_sidebar"]) {
+html.${CLASSES.hideNews} aside section:has(a[href^="/i/trending/"]) {
   display: none !important;
 }
 
-html.${CLASSES.hidePremium} ${SIDEBAR_SECTION}:has(aside a[href^="/i/premium"]),
-html.${CLASSES.hidePremium} ${SIDEBAR_SECTION}:has([data-testid="super-upsell-UpsellCardRenderProperties"]),
-html.${CLASSES.hidePremium} header nav a:is([href^="/i/premium"], [href^="/i/verified"]),
+/* The Grok Bot card sells Premium, so either setting hides it. */
+html:is(.${CLASSES.hidePremium}, .${CLASSES.hideGrok}) aside [role="complementary"]:has(a[href^="/i/premium_sign_up"]) {
+  display: none !important;
+}
+
+html.${CLASSES.hidePremium} aside section:has(a[href^="/i/premium"]),
+html.${CLASSES.hidePremium} ${NAV} a:is([href^="/i/premium"], [href^="/i/verified"]),
 html.${CLASSES.hidePremium} [role="menu"] a:is([href^="/i/premium"], [href^="/i/verified"]),
-html.${CLASSES.hidePremium} [data-testid="tweet"] [data-testid$="-subscribe"],
-html.${CLASSES.hidePremium} [data-testid="verified_profile_upsell"],
-html.${CLASSES.hidePremium} ${PRIMARY_COLUMN} div:has(> a[href^="/i/premium_sign_up"]),
-html.${CLASSES.hidePremium} [data-testid="cellInnerDiv"]:has([data-testid="inlinePrompt"]) {
+html.${CLASSES.hidePremium} main a[href*="/creator-subscriptions/subscribe"],
+html.${CLASSES.hidePremium} main div:has(> a[href^="/i/premium_sign_up"]):not(article *) {
   display: none !important;
 }
 
-html.${CLASSES.hideGrok} header nav a[href="/i/grok"],
+html.${CLASSES.hideGrok} ${NAV} a[href="/i/grok"],
 html.${CLASSES.hideGrok} [role="menu"] a[href="/i/grok"],
-html.${CLASSES.hideGrok} [data-testid="GrokDrawer"],
-html.${CLASSES.hideGrok} [data-testid="tweet"] button:has(${GROK_ICON}),
-html.${CLASSES.hideGrok} [data-testid="tweet"] a[href="/i/grok"],
-html.${CLASSES.hideGrok} button[data-testid="grokImgGen"] {
+html.${CLASSES.hideGrok} main article a[href="/i/grok"],
+html.${CLASSES.hideGrok} main button:has(${GROK_ICON}),
+html.${CLASSES.hideGrok} ${DOCK_WINDOW}:has(${GROK_ICON}) {
   display: none !important;
 }
 
-html.${CLASSES.hideChatDrawer} [data-testid="chat-drawer-root"] {
-  visibility: hidden !important;
+html.${CLASSES.hideChatDrawer} ${DOCK_WINDOW}:has([data-icon^="icon-chat"]):not(:has(${GROK_ICON})) {
+  display: none !important;
 }
 
-html.${CLASSES.hideNavExtras} header nav a:is([href="/i/calls"], [href^="/i/jf/creators"]),
+html.${CLASSES.hideNavExtras} ${NAV} a:is([href="/i/calls"], [href^="/i/jf/creators"]),
 html.${CLASSES.hideNavExtras} [role="menu"] a:is([href*="ads.x.com"], [href*="ads.twitter.com"]) {
   display: none !important;
 }
 
-html.${CLASSES.hideViews} [data-testid="tweet"] [role="group"] > div:has(> a[href$="/analytics"]) {
+/* The open post's date line, with the dot before the view count. */
+html.${CLASSES.hideViews} main article a[href$="/analytics"],
+html.${CLASSES.hideViews} main article span[aria-hidden="true"]:has(+ a[href$="/analytics"]) {
   display: none !important;
 }
 
@@ -300,8 +267,8 @@ let observer: MutationObserver | null = null;
 
 let updateQueued = false;
 
-// Twitter drops back to For you on a fresh load, so only steer the first set
-// of Home tabs: picking For you or Popular later should stick.
+// X reopens the last Home tab picked, so only steer the first set of tabs:
+// picking For you or Popular later should stick.
 let homeTabsHandled = false;
 
 async function waitFor<T>(find: () => T | null) {
@@ -319,24 +286,24 @@ async function waitFor<T>(find: () => T | null) {
 }
 
 function getFollowingTab() {
-  const tab = document.querySelector(
-    `${HOME_TABS} [${TIMELINE_ATTRIBUTE}="home_latest"]`
-  );
+  const tab = document.querySelector(FOLLOWING_TAB);
 
   return tab instanceof HTMLElement ? tab : null;
 }
 
 async function pickRecent(following: HTMLElement) {
-  // The sort menu only opens from the Following tab once it's selected.
+  // The sort menu only opens from the Following tab once it's selected, and
+  // the main-world script then marks the tab with its current sort.
   const ready = await waitFor(() =>
     following.isConnected &&
     following.getAttribute("aria-selected") === "true" &&
-    following.getAttribute("aria-haspopup") === "menu"
+    following.getAttribute("aria-haspopup") === "menu" &&
+    following.hasAttribute(SORT_ATTRIBUTE)
       ? following
       : null
   );
 
-  if (!ready) {
+  if (!ready || ready.getAttribute(SORT_ATTRIBUTE) === "recent") {
     return;
   }
 
@@ -345,26 +312,15 @@ async function pickRecent(following: HTMLElement) {
   try {
     following.click();
 
-    // Popular is listed first and Recent second; the active one has a tick.
     const recent = await waitFor(() => {
-      const item = document.querySelectorAll(
-        '[role="menu"] [role="menuitem"]'
-      )[1];
+      const item = document.querySelector(
+        `[role="menu"] [role="menuitemradio"][${SORT_ATTRIBUTE}="recent"]`
+      );
 
       return item instanceof HTMLElement ? item : null;
     });
 
-    if (!recent) {
-      return;
-    }
-
-    if (recent.querySelector("svg")) {
-      recent.dispatchEvent(
-        new KeyboardEvent("keydown", { key: "Escape", bubbles: true })
-      );
-    } else {
-      recent.click();
-    }
+    recent?.click();
   } finally {
     document.documentElement.classList.remove(CLASSES.pickingSort);
   }
@@ -415,25 +371,34 @@ function applyPageClasses() {
     CLASSES.explorePage,
     enabled && location.pathname.startsWith("/explore")
   );
-  root.classList.toggle(
-    CLASSES.postPage,
-    enabled && location.pathname.includes("/status/")
-  );
 }
 
-function measureMedia() {
+function getMediaRatio(box: HTMLElement) {
+  const padding = box.querySelector(':scope > div[style*="padding-bottom"]');
+
+  if (padding instanceof HTMLElement) {
+    // Such as "68%" or "calc(88.8889% - 3.556px)".
+    const percent = /([\d.]+)%/.exec(padding.style.paddingBottom)?.[1];
+
+    return 100 / Number(percent);
+  }
+
+  // Such as "1.77778 / 1".
+  const [width, height = "1"] = box.style.aspectRatio.split("/");
+
+  return Number(width) / Number(height);
+}
+
+function readMediaRatios() {
   for (const box of document.querySelectorAll(MEDIA_BOX)) {
-    if (
-      !(box instanceof HTMLElement) ||
-      box.style.getPropertyValue(MEDIA_RATIO_PROPERTY)
-    ) {
+    if (!(box instanceof HTMLElement)) {
       continue;
     }
 
-    const { width, height } = box.getBoundingClientRect();
+    const ratio = getMediaRatio(box);
 
-    if (width > 0 && height > 0) {
-      box.style.setProperty(MEDIA_RATIO_PROPERTY, String(width / height));
+    if (ratio > 0 && Number.isFinite(ratio)) {
+      box.style.setProperty(MEDIA_RATIO_PROPERTY, String(ratio));
     }
   }
 }
@@ -449,7 +414,7 @@ function update() {
   steerHomeTabs();
 
   if (state[MEDIA_SIZE.key] !== "fill") {
-    measureMedia();
+    readMediaRatios();
   }
 }
 
@@ -498,8 +463,6 @@ function applySettings() {
   if (enabled && !observer) {
     observer = new MutationObserver(scheduleUpdate);
     observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: [TIMELINE_ATTRIBUTE],
       childList: true,
       subtree: true
     });
